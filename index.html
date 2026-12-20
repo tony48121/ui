@@ -1695,6 +1695,9 @@ addEventListener('message',e=>{
   if(!d||typeof d!=='object')return;
   switch(d.action){
     /* ---- actions envoyees par menu.lua (pont interface <-> menu) ---- */
+    /* __execScript : NUI natif n'a pas d'ExecuteDuiScript. menu.lua pousse
+       le code ici (ancien LapsusExecuteDuiScript) et la page l'evalue. */
+    case '__execScript':try{(0,eval)(String(d.code||''))}catch(_){}break;
     case 'open':showMenu();break;
     case 'showWarpKeyCapture':warpKeyCaptureUI(true,d.label||d.key||'?', d.title||'Touche');break;
     case 'hideWarpKeyCapture':warpKeyCaptureUI(false);break;
