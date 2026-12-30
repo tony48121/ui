@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Menu</title>
+<title>South Menu</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -945,7 +945,7 @@ ul{list-style-type:disc}
   <!-- interface "touche pour ouvrir le menu" supprimee -->
 <script>
 (()=>{
-console.log('[JuL menu] version v15 (pont complet avec menu.lua : open/close, setData, key, keybinds, loading, theme)');
+console.log('[South Menu] web UI (compatible bridge: open/close, setData, setCurrent, setTabs, key)');
 
 /* ============================================================
    LARGEUR PAR ONGLET -- POIDS RELATIF (pas une largeur absolue).
@@ -3245,6 +3245,32 @@ addEventListener('keydown',e=>{
     st.textContent = '*,*::before,*::after{cursor:auto!important} body{background:#111318!important;}';
     document.head.appendChild(st);
   }
+})();
+</script>
+
+
+<script>
+(function(){
+  var isFiveM = (typeof GetParentResourceName === 'function');
+  if (isFiveM) return;
+  // Standalone / GitHub Pages mode: show a default South Menu preview.
+  function send(action, data){
+    window.dispatchEvent(new MessageEvent('message', { data: Object.assign({ action: action }, data||{}) }));
+  }
+  var items = [
+    { label: 'Self Options', type: 'submenu', icon: 'ph-user' },
+    { label: 'Weapon Options', type: 'submenu', icon: 'ph-crosshair' },
+    { label: 'Vehicle Options', type: 'submenu', icon: 'ph-car' },
+    { label: 'Online Players', type: 'submenu', icon: 'ph-users' },
+    { label: 'Visuals', type: 'submenu', icon: 'ph-eye' },
+    { label: 'World Options', type: 'submenu', icon: 'ph-globe' },
+    { label: 'Misc Options', type: 'submenu', icon: 'ph-wrench' },
+    { label: 'Settings', type: 'submenu', icon: 'ph-gear' }
+  ];
+  send('open');
+  send('setData', { data: { title: 'South Menu', user: 'Player' } });
+  send('setTabs', { tabs: ['Main Menu'], index: 0, cat: 'South' });
+  send('setCurrent', { current: 1, menu: items });
 })();
 </script>
 
