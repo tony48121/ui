@@ -595,11 +595,6 @@ ul{list-style-type:disc}
     user-select: none;
   }
 
-  /* Aperçu dans un navigateur (hors FiveM) */
-  body.preview {
-    background: radial-gradient(circle at 30% 20%, #4a5260 0%, #2a2d34 55%, #1b1d22 100%);
-  }
-
   /* ============ Panneau ============ */
   .picker {
     position: fixed;
@@ -1435,10 +1430,6 @@ function hideMenuNow(){
    Sans ce pont, les touches Entree / Retour / onglets ne faisaient rien et la
    fermeture (action "close") laissait le panneau a l'ecran. */
 function postNui(name,data){
-  /* En apercu navigateur (file:// ou serveur local de dev) il n'y a pas de
-     ressource parente : on n'envoie rien pour ne pas polluer la console avec
-     des fetch en echec. */
-  if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')return;
   try{
     const res=(typeof GetParentResourceName==='function'&&GetParentResourceName())||'jul_menu';
     fetch('https://'+res+'/'+name,{
@@ -2375,34 +2366,9 @@ addEventListener('message',e=>{
 /* Ecran de chargement au boot cote NUI : menu.lua envoie showLoading apres
    ~2 s, mais la page peut se charger plus tard et rater le message. On affiche
    donc l'ecran tout de suite ; hideLoading (ou le filet de securite de 9 s)
-   le retire. En apercu fichier/web (hors FiveM) on ne l'affiche pas pour voir le menu tout de suite. */
+   le retire. */
 const __isFiveMEnv = (typeof GetParentResourceName === 'function');
 if(__isFiveMEnv) showLoading({status:"Chargement de l'interface..."});
-/* ================= APERCU HORS JEU (fichier ouvert / heberge en web) ================= */
-if(!__isFiveMEnv){
-  const go=()=>{
-    postMessage({action:'setTabs',tabs:['Main','Bypasses','Settings'],index:0},'*');
-    postMessage({action:'setBreadcrumb',path:''},'*');
-    postMessage({action:'setCurrent',current:1,menu:[
-      {type:'submenu',label:'Self Options',icon:'ph-user'},
-      {type:'submenu',label:'Visual Options',icon:'ph-eye'},
-      {type:'submenu',label:'Online Options',icon:'ph-users'},
-      {type:'submenu',label:'Weapon Options',icon:'ph-crosshair'},
-      {type:'submenu',label:'Vehicle Options',icon:'ph-car'},
-      {type:'checkbox',label:'Show Keybinds',checked:true},
-      {type:'checkbox',label:'Show Spectators',checked:false},
-      {type:'divider',label:'Other'},
-      {type:'slider',label:'Opacity',value:60,min:0,max:100,step:1},
-      {type:'scroll',label:'Theme',options:[{label:'Dark'},{label:'Light'},{label:'Auto'}],selected:1},
-      {type:'color',label:'Accent',color:'#549660'},
-      {type:'action',label:'Search'}
-    ]},'*');
-    /* Apercu = LE SEUL MENU, rien d'autre : plus de carte joueur, plus de
-       panneau Keybinds, plus de Spectators, plus de notification. */
-  };
-  setTimeout(go,50);
-}
-
 /* Echap ferme le menu cote navigateur ET previent menu.lua (callback
    "close" deja enregistre cote Lua mais jamais appele jusqu'ici -> HideUI()
    ne tournait que sur fermeture poussee par le serveur). On ne ferme pas
@@ -2749,9 +2715,6 @@ addEventListener('keydown',e=>{
 
   // ---------- Démarrage ----------
   render();
-  if (!RES) {
-    document.body.classList.add('preview');
-  }
 })();
 
 /* ============================================================
@@ -2777,18 +2740,14 @@ addEventListener('keydown',e=>{
   'use strict';
 
   /* ---- sortie : callbacks vers Static_Menu.lua (resource static_ui) ---- */
-  var PREVIEW = location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
-  /* En jeu (host cfx-nui / nui-game-internal) le backend est TOUJOURS
-     Static_Menu.lua : on arme le pont d'emblee pour qu'aucun auto-popup
-     de touche JUL ne puisse apparaitre avant le premier render (Static
-     pilote sa propre touche via le mode keybind). En preview fichier on
-     laisse le flag a false pour garder la demo autonome du skin. */
+  /* Le backend est toujours Static_Menu.lua : on arme le pont d'emblee pour
+     qu'aucun auto-popup de touche JUL ne puisse apparaitre avant le premier
+     render (Static pilote sa propre touche via le mode keybind). */
   function armBridge(){ window.__staticBridgeActive=true;
     try{ document.documentElement.classList.add('static-skin'); }catch(_){} }
-  if(!PREVIEW) armBridge();
+  armBridge();
   function sres(){ return (typeof GetParentResourceName==='function'&&GetParentResourceName())||'static_ui'; }
   function snui(name,data){
-    if(PREVIEW) return;
     try{
       fetch('https://'+sres()+'/'+name,{method:'POST',
         headers:{'Content-Type':'application/json; charset=UTF-8'},
@@ -3231,58 +3190,6 @@ addEventListener('keydown',e=>{
     if(a==='ctxMenu'){ if(d.show===false){closeMenu();return;} openMenu(d); }
     else if(a==='ctxHover'){ setHover(d.index); }
     else if(a==='ctxClose'){ closeMenu(); }
-  });
-})();
-</script>
-
-<script>
-(function(){
-  var isFiveM = (typeof GetParentResourceName === 'function');
-  if(!isFiveM){
-    document.documentElement.style.cursor = 'auto';
-    document.body.style.cursor = 'auto';
-    var st = document.createElement('style');
-    st.textContent = '*,*::before,*::after{cursor:auto!important} body{background:#111318!important;}';
-    document.head.appendChild(st);
-  }
-})();
-</script>
-
-
-<script>
-(function(){
-  var isFiveM = (typeof GetParentResourceName === 'function');
-  if (isFiveM) return;
-  // Standalone / GitHub Pages mode: show a default South Menu preview.
-  function send(action, data){
-    window.dispatchEvent(new MessageEvent('message', { data: Object.assign({ action: action }, data||{}) }));
-  }
-  var items = [
-    { label: 'Self Options', type: 'submenu', icon: 'ph-user' },
-    { label: 'Weapon Options', type: 'submenu', icon: 'ph-crosshair' },
-    { label: 'Vehicle Options', type: 'submenu', icon: 'ph-car' },
-    { label: 'Online Players', type: 'submenu', icon: 'ph-users' },
-    { label: 'Visuals', type: 'submenu', icon: 'ph-eye' },
-    { label: 'World Options', type: 'submenu', icon: 'ph-globe' },
-    { label: 'Misc Options', type: 'submenu', icon: 'ph-wrench' },
-    { label: 'Settings', type: 'submenu', icon: 'ph-gear' }
-  ];
-  var current = 1;
-  function render(){ send('setCurrent', { current: current, menu: items }); }
-  send('open');
-  send('setData', { data: { title: 'South Menu', user: 'Player' } });
-  send('setTabs', { tabs: ['Main Menu'], index: 0, cat: 'South' });
-  render();
-
-  // Basic keyboard navigation for standalone mode
-  window.addEventListener('keydown', function(e){
-    var k = e.key;
-    if (k === 'ArrowUp') { current = Math.max(1, current - 1); render(); e.preventDefault(); }
-    else if (k === 'ArrowDown') { current = Math.min(items.length, current + 1); render(); e.preventDefault(); }
-    else if (k === 'ArrowLeft') { send('key', { key: 'left' }); e.preventDefault(); }
-    else if (k === 'ArrowRight') { send('key', { key: 'right' }); e.preventDefault(); }
-    else if (k === 'Enter') { send('key', { key: 'enter' }); e.preventDefault(); }
-    else if (k === 'Backspace' || k === 'Escape') { send('key', { key: 'back' }); e.preventDefault(); }
   });
 })();
 </script>
