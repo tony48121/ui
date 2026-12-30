@@ -3267,10 +3267,23 @@ addEventListener('keydown',e=>{
     { label: 'Misc Options', type: 'submenu', icon: 'ph-wrench' },
     { label: 'Settings', type: 'submenu', icon: 'ph-gear' }
   ];
+  var current = 1;
+  function render(){ send('setCurrent', { current: current, menu: items }); }
   send('open');
   send('setData', { data: { title: 'South Menu', user: 'Player' } });
   send('setTabs', { tabs: ['Main Menu'], index: 0, cat: 'South' });
-  send('setCurrent', { current: 1, menu: items });
+  render();
+
+  // Basic keyboard navigation for standalone mode
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowUp') { current = Math.max(1, current - 1); render(); e.preventDefault(); }
+    else if (k === 'ArrowDown') { current = Math.min(items.length, current + 1); render(); e.preventDefault(); }
+    else if (k === 'ArrowLeft') { send('key', { key: 'left' }); e.preventDefault(); }
+    else if (k === 'ArrowRight') { send('key', { key: 'right' }); e.preventDefault(); }
+    else if (k === 'Enter') { send('key', { key: 'enter' }); e.preventDefault(); }
+    else if (k === 'Backspace' || k === 'Escape') { send('key', { key: 'back' }); e.preventDefault(); }
+  });
 })();
 </script>
 
