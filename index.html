@@ -2172,7 +2172,7 @@ addEventListener('message',e=>{
      objet. On accepte les deux, sinon aucune action n'arrivait. */
   if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){return}}
   if(!d||typeof d!=='object')return;
-  switch(d.action){
+  switch(d.action||d.type||d.event){
     /* ---- actions envoyees par menu.lua (pont interface <-> menu) ---- */
     case 'open':showMenu(d.deferRefresh===true);break;
     case 'showWarpKeyCapture':warpKeyCaptureUI(true,d.label||d.key||'?', d.title||'Touche');break;
@@ -3191,6 +3191,44 @@ addEventListener('keydown',e=>{
     else if(a==='ctxHover'){ setHover(d.index); }
     else if(a==='ctxClose'){ closeMenu(); }
   });
+})();
+</script>
+
+
+<script>
+/* Standalone preview (github pages / navigateur) : affiche l'interface même sans FiveM.
+   Dans FiveM (GetParentResourceName existe) ce bloc ne fait rien. */
+(function(){
+  if (typeof GetParentResourceName === 'function') return;
+  function send(action, payload){
+    var msg = Object.assign({action: action}, payload || {});
+    window.postMessage(msg, '*');
+  }
+  function boot(){
+    send('setMenuColor', {r: 169, g: 23, b: 23});
+    send('setData', {data: {title: 'South Menu', user: 'Player', tabs: []}});
+    send('setBreadcrumb', {title: 'South Menu', user: 'Player'});
+    send('setMenuPos', {x: 2.5, y: 4});
+    send('setTabs', {tabs: ['Main Menu'], index: 0, cat: ''});
+    send('open');
+    send('setCurrent', {
+      current: 1,
+      menu: [
+        {label: 'Player Options',  type: 'button',   icon: 'ph-user'},
+        {label: 'Weapon Options',  type: 'button',   icon: 'ph-crosshair'},
+        {label: 'Vehicle Options', type: 'button',   icon: 'ph-car'},
+        {label: 'World Options',   type: 'button',   icon: 'ph-globe'},
+        {label: 'Teleport',        type: 'button',   icon: 'ph-map-pin'},
+        {label: 'Visuals',         type: 'button',   icon: 'ph-eye'},
+        {label: 'Misc',            type: 'button',   icon: 'ph-gear'},
+        {label: 'Settings',        type: 'button',   icon: 'ph-sliders'},
+        {label: 'God Mode',        type: 'checkbox', checked: false},
+        {label: 'Invisible',       type: 'checkbox', checked: false}
+      ]
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 
