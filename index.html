@@ -1078,7 +1078,7 @@ function buildMenu(){
      est reconstruit a chaque showMenu, donc la reapplication ici est ce qui
      fait survivre un logo configure. */
   if(B.logoUrl)applyFooterLogo(logo,B.logoUrl);
-  const who=$('div','footer-who'),brand=$('span','footer-brand','Jul');
+  const who=$('div','footer-who'),brand=$('span','footer-brand',(B.userName||'South'));
   const keyBtn=$('span','footer-keybtn');/* clic desactive : interface supprimee */
   who.append(logo,brand,keyBtn);
   foot.append(who,cnt);
@@ -2355,7 +2355,7 @@ addEventListener('message',e=>{
     case 'setFooterUser':
       /* Nom affiche en bas a gauche du pied (JUL par defaut). */
       B.userName=String(d.name).slice(0,32);
-      if(live()&&B.brandEl)B.brandEl.textContent='Jul';break;
+      if(live()&&B.brandEl)B.brandEl.textContent=B.userName||'South';break;
     case 'setFooterLogo':{
       if(!d.url)break;
       B.logoUrl=String(d.url);
